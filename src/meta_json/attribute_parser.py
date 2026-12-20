@@ -18,9 +18,9 @@ class AttributesParser:
         list
             List with all previous nested values.
         """
-        # fmt: off
-        flat_list = map(lambda x: self._hard_flatten(x) if isinstance(
-            x, list) else [x], vals)
+        flat_list = map(
+            lambda x: self._hard_flatten(x) if isinstance(x, list) else [x], vals
+        )
         return [*chain(*flat_list)]
 
     def attribute_parser(self, response: Any) -> List:
@@ -36,12 +36,12 @@ class AttributesParser:
         list
             List with grouped keys lists [primary keys, subkeys].
         """
-        # fmt: off
         if isinstance(response, dict):
-            return [list(response.keys()),
-                    self.attribute_parser(list(response.values()))]
+            return [
+                list(response.keys()),
+                self.attribute_parser(list(response.values())),
+            ]
         elif isinstance(response, list):
-            return self._hard_flatten(
-                    [self.attribute_parser(r) for r in response])
+            return self._hard_flatten([self.attribute_parser(r) for r in response])
         else:
             return []
