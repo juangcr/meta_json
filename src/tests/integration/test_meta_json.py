@@ -41,4 +41,11 @@ def test_integration():
             j.write(f"\n// Lapse : {t2 - t1} seconds.\n")
         print(f"\nMeta layers lapse : {t2 - t1} seconds.\n")
 
+        with open(f"{json_path}/sample_stats.txt", "w", encoding="utf-8") as j:
+            t1 = default_timer()
+            j.write(str(meta.stats()))
+            t2 = default_timer()
+            j.write(f"\n// Lapse : {t2 - t1} seconds.\n")
+        print(f"\nMeta stats lapse : {t2 - t1} seconds.\n")
+
         assert True

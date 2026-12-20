@@ -1,29 +1,12 @@
-from typing import List, Any
-from itertools import chain
+from typing import Any
+
+from meta_json._walk import iter_dicts
 
 
 class AttributesParser:
     """Attribute parser class"""
 
-    def _hard_flatten(self, vals: List) -> List:
-        """Chain nested lists into a new one.
-
-        Attributes
-        ----------
-        vals: list
-            List with nested lists.
-
-        Returns
-        -------
-        list
-            List with all previous nested values.
-        """
-        # fmt: off
-        flat_list = map(lambda x: self._hard_flatten(x) if isinstance(
-            x, list) else [x], vals)
-        return [*chain(*flat_list)]
-
-    def attribute_parser(self, response: Any) -> List:
+    def attribute_parser(self, response: Any) -> list[Any]:
         """Given a JSON response, create a list grouping its attributes.
 
         Attributes
@@ -35,13 +18,14 @@ class AttributesParser:
         -------
         list
             List with grouped keys lists [primary keys, subkeys].
+
+        Raises
+        ------
+        ValueError
+            If the response contains a circular reference.
         """
-        # fmt: off
+        nested = iter_dicts(response)
         if isinstance(response, dict):
-            return [list(response.keys()),
-                    self.attribute_parser(list(response.values()))]
-        elif isinstance(response, list):
-            return self._hard_flatten(
-                    [self.attribute_parser(r) for r in response])
-        else:
-            return []
+            next(nested)  # The root itself holds the primary keys.
+            return [list(response), [k for _, d in nested for k in d]]
+        return [k for _, d in nested for k in d]

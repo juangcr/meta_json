@@ -1,6 +1,6 @@
 from meta_json.attribute_parser import AttributesParser
 from meta_json.layer_parser import LayersParser
-from meta_json.type_parser import TypesParser
+from meta_json.type_parser import TypesParser, is_datetime
 
 
 """Read the TESTING.md document for more information."""
@@ -54,23 +54,8 @@ def test_datetimes():
         "https://api.dev/api/1/",
     ]
 
-    meta = TypesParser()
-    results = [meta._parse_datetimes(d) for d in data]
+    results = [is_datetime(d) for d in data]
     assert results == [True, True, True, True, True, True, False]
-
-
-def test_flat_list():
-    output_data = ["item_1", "item_2", "item_3", "item_4", "item_5", "item_6"]
-
-    meta = AttributesParser()
-    result = meta._hard_flatten(EXAMPLE_1)
-    assert result == output_data
-
-
-def test_flat_empty_list():
-    meta = AttributesParser()
-    result = meta._hard_flatten([])
-    assert result == []
 
 
 def test_partial_flat_list():
