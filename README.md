@@ -59,14 +59,16 @@ meta.types()  # Returns every data type available.
   }
 ```
 
-Keep in mind that the datetime recognition supports the following patterns:
+Datetime recognition is powered by [python-dateutil](https://pypi.org/project/python-dateutil/) and validates
+real calendar dates (e.g. `2023-02-31` is a `str`). Among others, it recognizes:
 
-- YYYY-MM-DD
-- YYYY/MM/DD
-- DD-MM-YYYY
-- DD/MM/YYYY
-- MM-DD-YYYY
-- MM/DD/YYYY
+- ISO 8601 / RFC 3339: `2014-12-19`, `2014-12-19T13:50:51.644Z`, `2014-12-19T13:50:51+05:30`
+- Numeric dates with `-`, `/` or `.`, day- or month-first: `19/12/2014`, `12-19-2014`, `19.12.2014`, `2014/12/19`
+- Month names and RFC 2822: `Dec 19, 2014`, `19 December 2014`, `Fri, 19 Dec 2014 13:50:51 +0000`
+- Any of the above followed by a time and/or a time zone (`12-23-2014 12:34:56 EST`)
+
+To avoid false positives, a string is only a `datetime` when it explicitly holds a year (4 digits),
+a month and a day: `"1970"`, `"December 2014"`, `"20141219"` (digits only) or `"1.2.3"` stay `str`.
 
 ```python
 # Returns a list with two elements: the grouped main keys
@@ -114,3 +116,37 @@ meta.layers()  # Returns all keys grouped by layer depth.
   ]
 ```
 
+```python
+meta.stats()  # Returns statistics per attribute, displayed like pandas.
+```
+
+```console
+                             dtype  count  nulls  unique  min  max
+name                           str      1      0       1
+contact                        str      1      0       1
+status                        dict      1      0
+status.start_date         datetime      1      0       1
+status.active                  str      1      0       1
+status.credits                dict      1      0
+status.credits.due             int      1      0       1   10   10
+status.credits.remaining       int      1      0       1   90   90
+```
+
+Nested attributes are joined with `.` and list items are marked with `[]`, so values from every
+item of a list are aggregated under the same attribute (e.g. `users[].name`). The columns are:
+
+- `dtype`: type names of the non-null values, most frequent first and joined by `|` when mixed (e.g. `int|str`).
+- `count` / `nulls`: number of non-null / null values.
+- `unique`: number of distinct non-null values (empty for dicts and lists).
+- `min` / `max`: smallest and largest number (empty for non-numeric attributes).
+
+The result is a mapping of attribute to statistics (`meta.stats()["status.credits.due"].max`)
+and `meta.stats().to_dict()` returns plain dictionaries, e.g. to build a DataFrame:
+
+```python
+import pandas as pd
+
+pd.DataFrame.from_dict(meta.stats().to_dict(), orient="index")
+```
+
+All methods walk the JSON iteratively, so deeply nested documents are supported.

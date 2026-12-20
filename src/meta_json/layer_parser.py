@@ -1,9 +1,41 @@
-from typing import Dict, List, Any
 from itertools import chain
+from typing import Any, Dict, List
+
+from meta_json._walk import iter_dicts
 
 
 class LayersParser:
     """Layer parser class."""
+
+    @staticmethod
+    def layers(response: Any) -> dict[str, list[Any]]:
+        """Given a JSON response, group its attributes by depth.
+
+        Same result as chaining layer_parser, layer_processing and
+        layers_retrieval, in a single pass and without recursion limits.
+
+        Attributes
+        ----------
+        response:
+            Deserialized JSON response, could be total or partial.
+
+        Returns
+        -------
+        dict
+            Dictionary with attributes per layer {"layer_0": [attributes],...}.
+
+        Raises
+        ------
+        ValueError
+            If the response contains a circular reference.
+        """
+        grouped: list[list[Any]] = []
+        for depth, node in iter_dicts(response):
+            if depth == len(grouped):
+                grouped.append([])
+            grouped[depth].extend(node)
+        # Empty dicts can open a depth without adding keys to it.
+        return {f"layer_{i}": keys for i, keys in enumerate(grouped) if keys}
 
     def _soft_flatten(self, vals: List) -> List:
         """Turn double braces into one.
