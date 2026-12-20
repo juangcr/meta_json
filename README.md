@@ -27,24 +27,21 @@ Or clone the repository:
 ## Usage
 
 ```python
-  from meta_json import MetaJson
-  
-  your_json_data_as_dict = {
-    "name": "John Doe",
-    "contact": "john_doe@mail.net",
-    "status": {
-      "start_date": "1970-01-01",
-      "active": "true",
-      "credits": {
-        "due": 10,
-        "remaining": 90
-        }
-    }
-  }
+from meta_json import MetaJson
 
-  meta = MetaJson(your_json_data_as_dict)
-  
-  meta.types()  # Returns every data type available.
+your_json_data_as_dict = {
+    "name": "John Doe",
+    "contact": "john_doe[at]mailnet",
+    "status": {
+        "start_date": "1970-01-01",
+        "active": "true",
+        "credits": {"due": 10, "remaining": 90},
+    },
+}
+
+meta = MetaJson(your_json_data_as_dict)
+
+meta.types()  # Returns every data type available.
 ```
 
 ```console
@@ -72,8 +69,9 @@ Keep in mind that the datetime recognition supports the following patterns:
 - MM/DD/YYYY
 
 ```python
-  meta.attributes()  # Returns a list with two elements: the grouped main keys
-                   # and the rest of the subkeys alltogether.
+# Returns a list with two elements: the grouped main keys
+# and the rest of the subkeys alltogether.
+meta.attributes()
 ```
 
 ```console
@@ -94,7 +92,7 @@ Keep in mind that the datetime recognition supports the following patterns:
 ```
 
 ```python
-  meta.layers()  # Returns all keys grouped by layer depth.
+meta.layers()  # Returns all keys grouped by layer depth.
 ```
 
 ```console

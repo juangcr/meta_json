@@ -8,17 +8,23 @@ module-root = "src"
 
 [project]
 name = "meta-json"
-version = "1.0.1"
+version = "2.0.0"
 description = "Extract metadata from a deserialized JSON."
 readme = 'README.md'
 requires-python = ">=3.10"
-authors = [{name = "Juan Cortés", email="juang.cortes@outlook.com"}] 
 license-files = ["LICENSE"]
 keywords = ["metadata", "json"]
 classifiers = [
     "Intended Audience :: Developers",
     "Topic :: Software Development :: Build Tools",
     "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
 ]
 dependencies = []
 
@@ -28,6 +34,13 @@ Repository = "https://github.com/juangcr/meta_json"
 [dependency-groups]
 dev = [
     "coverage>=7.12.0",
+    "pyright>=1.1.414",
     "pytest>=9.0.1",
     "ruff>=0.14.6",
 ]
+
+[tool.pyright]
+include = ["src"]
+# Check against the oldest supported version; CI also checks each newer one.
+pythonVersion = "3.10"
+typeCheckingMode = "standard"
